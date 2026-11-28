@@ -1,0 +1,3132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F766E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>VoiceSahayak — వాయిస్ సహాయక్</title>
+  <style>
+    :root {
+      --primary: #0F766E;
+      --primary-dark: #115E59;
+      --primary-light: #CCFBF1;
+      --accent: #EA580C;
+      --accent-dark: #C2410C;
+      --accent-light: #FFEDD5;
+      --bg: #F1F5F9;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --success: #16A34A;
+      --success-bg: #DCFCE7;
+      --warning: #D97706;
+      --warning-bg: #FEF3C7;
+      --danger: #DC2626;
+      --danger-bg: #FEE2E2;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.16);
+      --radius: 16px;
+      --nav-height: 68px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", "Noto Sans", Helvetica, Arial, sans-serif;
+      background: #E2E8F0;
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    button,
+    input,
+    select,
+    .kpi-card,
+    .cmd-chip,
+    .nav-item,
+    .lang-btn,
+    .filter-pill,
+    .step-btn {
+      touch-action: manipulation;
+    }
+
+    button > * {
+      pointer-events: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.15);
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 0.74rem;
+      opacity: 0.88;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: flex;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn-header {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn-header.muted {
+      background: rgba(220, 38, 38, 0.35);
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px calc(var(--nav-height) + 22px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+
+    .tab-view {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Warning Banner */
+    .env-banner {
+      background: var(--warning-bg);
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      display: none;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .env-banner.show {
+      display: flex;
+    }
+
+    /* Voice Assistant Card */
+    .voice-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .voice-status-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 14px;
+      min-height: 24px;
+    }
+
+    .mic-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .mic-pulse {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(234, 88, 12, 0.25);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mic-btn.listening + .mic-pulse,
+    .mic-wrapper.listening .mic-pulse {
+      animation: pulseRing 1.4s infinite ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    .mic-btn {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(145deg, #F97316, var(--accent-dark));
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.38);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .mic-btn:active {
+      transform: scale(0.94);
+    }
+
+    .mic-btn.listening {
+      background: linear-gradient(145deg, #EF4444, #B91C1C);
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.45);
+    }
+
+    .mic-btn-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Assistant Response Bubble */
+    .assistant-bubble {
+      background: var(--primary-light);
+      color: #134E4A;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 12px;
+      display: none;
+      border-left: 4px solid var(--primary);
+    }
+
+    .assistant-bubble.show {
+      display: block;
+    }
+
+    .assistant-bubble.error {
+      background: var(--danger-bg);
+      color: #991B1B;
+      border-left-color: var(--danger);
+    }
+
+    .transcript-box {
+      background: #F8FAFC;
+      border: 1px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: none;
+      text-align: left;
+    }
+
+    .transcript-box.show {
+      display: block;
+    }
+
+    /* Manual Text Fallback Bar */
+    .text-command-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .text-command-input {
+      flex: 1;
+      min-width: 0;
+      height: 46px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      background: #F8FAFC;
+      color: var(--text);
+      outline: none;
+    }
+
+    .text-command-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .send-cmd-btn {
+      height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .send-cmd-btn:active {
+      background: var(--primary-dark);
+    }
+
+    /* Quick Command Chips */
+    .chips-header {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cmd-chip {
+      flex: 0 0 auto;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .cmd-chip:active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* KPI Dashboard Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease;
+    }
+
+    .kpi-card:active {
+      transform: scale(0.98);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .kpi-value {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    /* Section Header & Cards */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .btn-primary-sm {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+
+    .btn-outline-sm {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .amount-text {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .amount-green { color: var(--success); }
+    .amount-red { color: var(--danger); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-success { background: var(--success-bg); color: #166534; }
+    .badge-warning { background: var(--warning-bg); color: #92400E; }
+    .badge-danger { background: var(--danger-bg); color: #991B1B; }
+    .badge-info { background: var(--primary-light); color: var(--primary-dark); }
+
+    /* Stock Controls */
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #F8FAFC;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:active {
+      background: var(--primary-light);
+    }
+
+    .qty-badge {
+      min-width: 58px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .icon-action-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-action-btn.delete {
+      color: var(--danger);
+      background: #FEF2F2;
+      border-color: #FECACA;
+    }
+
+    /* Filter Pills & Search */
+    .search-input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 0.94rem;
+      background: var(--surface);
+      margin-bottom: 12px;
+      font-family: inherit;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* Summary Banner inside tabs */
+    .summary-strip {
+      background: linear-gradient(135deg, #0F766E, #0D9488);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-strip-label {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    .summary-strip-value {
+      font-size: 1.38rem;
+      font-weight: 800;
+    }
+
+    /* Reminder Check */
+    .check-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: #FFFFFF;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-btn.done {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .reminder-done .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px dashed #CBD5E1;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 2px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 46px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      background: #F8FAFC;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-full {
+      flex: 1;
+      height: 48px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-confirm {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-cancel {
+      background: #E2E8F0;
+      color: var(--text);
+    }
+
+    .btn-voice-confirm {
+      width: 100%;
+      height: 44px;
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .confirm-preview-box {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-md);
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" id="appTitle">VoiceSahayak</div>
+            <div class="brand-subtitle" id="appSubtitle">Smart Voice Shop Assistant</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language selector">
+            <button type="button" class="lang-btn active" id="langEnBtn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" id="langTeBtn" data-lang="te">తెలుగు</button>
+          </div>
+          <button type="button" class="icon-btn-header" id="ttsToggleBtn" title="Toggle Voice Response" aria-label="Toggle Voice Response">
+            <svg id="ttsIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="ttsIconOff" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn-header" id="resetDemoBtn" title="Reset Sample Data" aria-label="Reset Sample Data">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Secure Context / Speech Support Notice -->
+      <div id="envBanner" class="env-banner">
+        <span>⚠️</span>
+        <span id="envBannerText"></span>
+      </div>
+
+      <!-- TAB 1: DASHBOARD / HOME -->
+      <section id="tab-home" class="tab-view active">
+        <div class="voice-card">
+          <div id="voiceStatusText" class="voice-status-text">Tap the mic and speak</div>
+
+          <div id="micWrapper" class="mic-wrapper">
+            <button type="button" id="micBtn" class="mic-btn" aria-label="Start Voice Command">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+              <span class="mic-btn-label" id="micBtnLabel">Speak</span>
+            </button>
+            <div class="mic-pulse"></div>
+          </div>
+
+          <div id="transcriptBox" class="transcript-box"></div>
+          <div id="assistantBubble" class="assistant-bubble"></div>
+
+          <!-- Manual Text Input Backup -->
+          <div class="text-command-bar">
+            <input
+              type="text"
+              id="commandInput"
+              class="text-command-input"
+              placeholder="Or type command here..."
+              enterkeyhint="go"
+            />
+            <button type="button" class="send-cmd-btn" id="sendCmdBtn">
+              <span id="sendCmdLabel">Go</span>
+            </button>
+          </div>
+
+          <div class="chips-header" id="trySayingLabel">Try tapping or speaking:</div>
+          <div class="chips-scroll" id="sampleChips"></div>
+        </div>
+
+        <!-- KPI Summary Grid -->
+        <div class="kpi-grid">
+          <button type="button" class="kpi-card" data-nav-tab="sales">
+            <div class="kpi-top">
+              <span class="kpi-label" id="kpiSalesLabel">Today's Sales</span>
+              <span class="kpi-icon" style="background:#DCFCE7;color:#16A34A;">₹</span>
+            </div>
+            <div class="kpi-value" id="kpiSalesVal">₹0</div>
+            <div class="kpi-sub" id="kpiSalesSub">0 entries today</div>
+          </button>
+
+          <button type="button" class="kpi-card" data-nav-tab="stock">
+            <div class="kpi-top">
+              <span class="kpi-label" id="kpiStockLabel">Available Stock</span>
+              <span class="kpi-icon" style="background:#CCFBF1;color:#0F766E;">📦</span>
+            </div>
+            <div class="kpi-value" id="kpiStockVal">0 items</div>
+            <div class="kpi-sub" id="kpiStockSub">0 low stock</div>
+          </button>
+
+          <button type="button" class="kpi-card" data-nav-tab="payments">
+            <div class="kpi-top">
+              <span class="kpi-label" id="kpiPayLabel">Pending Payments</span>
+              <span class="kpi-icon" style="background:#FEE2E2;color:#DC2626;">⏳</span>
+            </div>
+            <div class="kpi-value" id="kpiPayVal">₹0</div>
+            <div class="kpi-sub" id="kpiPaySub">0 customers</div>
+          </button>
+
+          <button type="button" class="kpi-card" data-nav-tab="reminders">
+            <div class="kpi-top">
+              <span class="kpi-label" id="kpiRemLabel">Reminders</span>
+              <span class="kpi-icon" style="background:#FEF3C7;color:#D97706;">🔔</span>
+            </div>
+            <div class="kpi-value" id="kpiRemVal">0</div>
+            <div class="kpi-sub" id="kpiRemSub">Upcoming tasks</div>
+          </button>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="section-header">
+          <h2 class="section-title" id="recentActivitiesTitle">Recent Activities</h2>
+        </div>
+        <div id="recentActivitiesList" class="card-list"></div>
+      </section>
+
+      <!-- TAB 2: SALES -->
+      <section id="tab-sales" class="tab-view">
+        <div class="summary-strip">
+          <div>
+            <div class="summary-strip-label" id="salesStripTodayLabel">Today's Sales</div>
+            <div class="summary-strip-value" id="salesStripTodayVal">₹0</div>
+          </div>
+          <div style="text-align:right">
+            <div class="summary-strip-label" id="salesStripAllLabel">Total Sales</div>
+            <div class="summary-strip-value" id="salesStripAllVal">₹0</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title" id="salesListTitle">Sales Records</h2>
+          <button type="button" class="btn-primary-sm" id="addSaleBtn">
+            <span>+</span><span id="addSaleBtnText">Add Sale</span>
+          </button>
+        </div>
+        <div id="salesList" class="card-list"></div>
+      </section>
+
+      <!-- TAB 3: STOCK -->
+      <section id="tab-stock" class="tab-view">
+        <div class="section-header">
+          <h2 class="section-title" id="stockListTitle">Shop Stock</h2>
+          <button type="button" class="btn-primary-sm" id="addStockBtn">
+            <span>+</span><span id="addStockBtnText">Add Product</span>
+          </button>
+        </div>
+        <input type="text" id="stockSearchInput" class="search-input" placeholder="Search products..." />
+        <div id="stockList" class="card-list"></div>
+      </section>
+
+      <!-- TAB 4: PAYMENTS -->
+      <section id="tab-payments" class="tab-view">
+        <div class="summary-strip" style="background:linear-gradient(135deg,#B91C1C,#DC2626);">
+          <div>
+            <div class="summary-strip-label" id="payStripPendingLabel">Pending to Collect</div>
+            <div class="summary-strip-value" id="payStripPendingVal">₹0</div>
+          </div>
+          <div style="text-align:right">
+            <div class="summary-strip-label" id="payStripRecLabel">Received</div>
+            <div class="summary-strip-value" id="payStripRecVal">₹0</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title" id="paymentsTitle">Customer Payments</h2>
+          <button type="button" class="btn-primary-sm" id="addPaymentBtn">
+            <span>+</span><span id="addPaymentBtnText">Record</span>
+          </button>
+        </div>
+
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" id="payFilterAll" data-filter="all">All</button>
+          <button type="button" class="filter-pill" id="payFilterPending" data-filter="pending">Pending</button>
+          <button type="button" class="filter-pill" id="payFilterReceived" data-filter="received">Received</button>
+        </div>
+        <div id="paymentsList" class="card-list"></div>
+      </section>
+
+      <!-- TAB 5: REMINDERS -->
+      <section id="tab-reminders" class="tab-view">
+        <div class="section-header">
+          <h2 class="section-title" id="remindersTitle">Tasks & Reminders</h2>
+          <button type="button" class="btn-primary-sm" id="addRemBtn">
+            <span>+</span><span id="addRemBtnText">Add Reminder</span>
+          </button>
+        </div>
+        <div id="remindersList" class="card-list"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
+      <button type="button" class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z"/>
+        </svg>
+        <span id="navHome">Home</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="sales">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span id="navSales">Sales</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="stock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+        <span id="navStock">Stock</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="payments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <span id="navPayments">Payments</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="reminders">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span id="navReminders">Reminders</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Confirmation Modal (Voice & Manual Action Confirmation before Saving) -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="confirmModalTitle">Confirm Action</h3>
+      <p class="modal-subtitle" id="confirmModalSubtitle">Please verify details before saving:</p>
+      <div id="confirmFieldsContainer" class="confirm-preview-box"></div>
+      <button type="button" class="btn-voice-confirm" id="voiceConfirmBtn">
+        <span>🎤</span>
+        <span id="voiceConfirmLabel">Speak "Yes" to Confirm or "No" to Cancel</span>
+      </button>
+      <div class="modal-actions">
+        <button type="button" class="btn-full btn-cancel" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-full btn-confirm" id="confirmSaveBtn">Confirm & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Entry Modal (Sales / Stock / Payments / Reminders) -->
+  <div id="manualModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="manualModalTitle">Add Entry</h3>
+      <form id="manualForm">
+        <div id="manualFormFields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-full btn-cancel" id="manualCancelBtn">Cancel</button>
+          <button type="submit" class="btn-full btn-confirm" id="manualSubmitBtn">Review & Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         VoiceSahayak — Complete Single-File Prototype
+         Languages: English (en-IN) & Telugu (te-IN)
+         Storage: localStorage (with safe in-memory fallback)
+         ============================================================ */
+
+      const STORAGE_KEY = 'voicesahayak_data_v1';
+      const PREFS_KEY = 'voicesahayak_prefs_v1';
+
+      const I18N = {
+        en: {
+          appTitle: 'VoiceSahayak',
+          appSubtitle: 'Smart Voice Shop Assistant',
+          tapToSpeak: 'Tap the mic and speak',
+          listening: 'Listening... Speak now',
+          processing: 'Understanding your command...',
+          speakBtn: 'Speak',
+          stopBtn: 'Stop',
+          cmdPlaceholder: 'Or type command here (e.g. Sold 2 kg Rice 120)...',
+          emptyCmdHint: 'Please type or speak a command first (e.g. Sold 2 kg Rice for 120).',
+          goBtn: 'Go',
+          trySaying: 'Try tapping or speaking:',
+          kpiSales: "Today's Sales",
+          kpiStock: 'Available Stock',
+          kpiPay: 'Pending Payments',
+          kpiRem: 'Reminders',
+          entriesToday: (n) => `${n} entries today`,
+          itemsCount: (n) => `${n} products`,
+          lowStockCount: (n) => n > 0 ? `${n} low stock!` : 'Stock healthy',
+          customersCount: (n) => `${n} pending`,
+          upcomingTasks: (n) => `${n} pending tasks`,
+          recentActivities: 'Recent Activities',
+          salesRecords: 'Sales Records',
+          todaySales: "Today's Sales",
+          totalSales: 'Total Sales',
+          addSale: 'Add Sale',
+          shopStock: 'Shop Stock',
+          addProduct: 'Add Product',
+          searchStock: 'Search products...',
+          pendingToCollect: 'Pending to Collect',
+          received: 'Received',
+          customerPayments: 'Customer Payments',
+          record: 'Record',
+          all: 'All',
+          pending: 'Pending',
+          tasksReminders: 'Tasks & Reminders',
+          addReminder: 'Add Reminder',
+          navHome: 'Home',
+          navSales: 'Sales',
+          navStock: 'Stock',
+          navPayments: 'Payments',
+          navReminders: 'Reminders',
+          confirmTitle: 'Confirm Before Saving',
+          confirmSubtitle: 'Check or edit details, then confirm:',
+          confirmSave: 'Confirm & Save',
+          cancel: 'Cancel',
+          reviewSave: 'Review & Save',
+          voiceYesNo: 'Speak "Yes" to Save or "No" to Cancel',
+          voiceYesListening: 'Listening... Say "Yes" or "No"',
+          markPaid: 'Mark Paid',
+          paidBadge: 'Paid',
+          pendingBadge: 'Pending',
+          lowStockBadge: 'Low Stock',
+          doneBadge: 'Done',
+          noData: 'No records yet.',
+          heardPrefix: 'Heard: ',
+          unclearError: 'Speech was unclear or noisy. Please repeat clearly or type your command below.',
+          micDenied: 'Microphone permission denied. Please allow mic access or use text input below.',
+          noSpeech: 'No voice detected. Tap the mic and speak closer to the phone.',
+          speechUnsupported: 'Voice recognition is not supported in this browser. Please use Android Chrome over HTTPS or use the text input box.',
+          insecureContext: 'Microphone requires HTTPS (or localhost). You can still test everything using the text box, chips, and buttons!',
+          resetTitle: 'Reset Sample Data?',
+          resetPrompt: 'This will restore the initial sample shop sales, stock, payments, and reminders.',
+          resetConfirmBtn: 'Reset Data',
+          resetDone: 'Sample data restored!',
+          savedToast: 'Saved successfully!',
+          deletedToast: 'Deleted.',
+          actionCancelled: 'Action cancelled.',
+          langChangedVoice: 'Switched to English. How can I help you?',
+          sampleChips: [
+            'Sold 2 kg Rice for 120 rupees',
+            'Add stock Sugar 20 kg',
+            'Ramesh owes 500 rupees',
+            'Received 400 from Lakshmi',
+            'Remind me to collect 500 from Ramesh tomorrow',
+            "What is today's sales?"
+          ],
+          fields: {
+            item: 'Product Name',
+            qty: 'Quantity',
+            unit: 'Unit',
+            price: 'Unit Price (₹)',
+            amount: 'Amount (₹)',
+            customer: 'Customer Name (Optional)',
+            customerReq: 'Customer Name',
+            payType: 'Payment Status',
+            remTitle: 'Reminder / Task',
+            dueLabel: 'When / Due Time',
+            note: 'Note'
+          }
+        },
+        te: {
+          appTitle: 'వాయిస్ సహాయక్',
+          appSubtitle: 'మీ దుకాణపు వాయిస్ సహాయకుడు',
+          tapToSpeak: 'మైక్ నొక్కి మాట్లాడండి',
+          listening: 'వింటున్నాను... ఇప్పుడు మాట్లాడండి',
+          processing: 'మీ మాటను అర్థం చేసుకుంటున్నాను...',
+          speakBtn: 'మాట్లాడు',
+          stopBtn: 'ఆపు',
+          cmdPlaceholder: 'లేదా ఇక్కడ టైప్ చేయండి (ఉదా: 2 కేజీల బియ్యం 120 అమ్మాను)...',
+          emptyCmdHint: 'దయచేసి ముందుగా కమాండ్ టైప్ చేయండి లేదా మైక్ నొక్కి మాట్లాడండి.',
+          goBtn: 'పంపు',
+          trySaying: 'వీటిని నొక్కి చూడండి లేదా మాట్లాడండి:',
+          kpiSales: 'ఈరోజు అమ్మకాలు',
+          kpiStock: 'అందుబాటులో స్టాక్',
+          kpiPay: 'రావాల్సిన బాకీలు',
+          kpiRem: 'రిమైండర్లు',
+          entriesToday: (n) => `ఈరోజు ${n} అమ్మకాలు`,
+          itemsCount: (n) => `${n} రకాలు`,
+          lowStockCount: (n) => n > 0 ? `${n} స్టాక్ తక్కువ!` : 'స్టాక్ సరిపడా ఉంది',
+          customersCount: (n) => `${n} బాకీలు`,
+          upcomingTasks: (n) => `${n} పూర్తి చేయాల్సినవి`,
+          recentActivities: 'తాజా వివరాలు',
+          salesRecords: 'అమ్మకాల వివరాలు',
+          todaySales: 'ఈరోజు అమ్మకాలు',
+          totalSales: 'మొత్తం అమ్మకాలు',
+          addSale: 'అమ్మకం చేర్చు',
+          shopStock: 'దుకాణం స్టాక్',
+          addProduct: 'కొత్త సరుకు',
+          searchStock: 'సరుకులు వెతకండి...',
+          pendingToCollect: 'రావాల్సిన బాకీ',
+          received: 'వచ్చిన డబ్బు',
+          customerPayments: 'కస్టమర్ చెల్లింపులు',
+          record: 'నమోదు చెయ్యి',
+          all: 'అన్నీ',
+          pending: 'బాకీ',
+          tasksReminders: 'పనులు & రిమైండర్లు',
+          addReminder: 'రిమైండర్ పెట్టు',
+          navHome: 'హోమ్',
+          navSales: 'అమ్మకాలు',
+          navStock: 'స్టాక్',
+          navPayments: 'పేమెంట్స్',
+          navReminders: 'రిమైండర్',
+          confirmTitle: 'సేవ్ చేసే ముందు నిర్ధారించండి',
+          confirmSubtitle: 'వివరాలు సరిచూసి కన్ఫర్మ్ నొక్కండి:',
+          confirmSave: 'నిర్ధారించి సేవ్ చెయ్యి',
+          cancel: 'రద్దు చెయ్యి',
+          reviewSave: 'చూసి సేవ్ చెయ్యి',
+          voiceYesNo: 'సేవ్ చేయడానికి "అవును" లేదా రద్దుకు "వద్దు" అని చెప్పండి',
+          voiceYesListening: 'వింటున్నాను... "అవును" లేదా "వద్దు" చెప్పండి',
+          markPaid: 'చెల్లించారు',
+          paidBadge: 'చెల్లించారు',
+          pendingBadge: 'బాకీ ఉంది',
+          lowStockBadge: 'స్టాక్ తక్కువ',
+          doneBadge: 'పూర్తయింది',
+          noData: 'ఇంకా వివరాలు లేవు.',
+          heardPrefix: 'విన్నది: ',
+          unclearError: 'శబ్దం వల్ల లేదా మాట స్పష్టంగా లేక అర్థం కాలేదు. దయచేసి మళ్ళీ చెప్పండి లేదా క్రింద టైప్ చేయండి.',
+          micDenied: 'మైక్రోఫోన్ అనుమతి లేదు. దయచేసి మైక్ అనుమతి ఇవ్వండి లేదా టెక్స్ట్ బాక్స్ వాడండి.',
+          noSpeech: 'మాట వినిపించలేదు. మైక్ నొక్కి ఫోన్ దగ్గరగా మాట్లాడండి.',
+          speechUnsupported: 'ఈ బ్రౌజర్‌లో వాయిస్ గుర్తింపు పనిచేయదు. Android Chrome (HTTPS) వాడండి లేదా టెక్స్ట్ బాక్స్‌లో టైప్ చేయండి.',
+          insecureContext: 'మైక్రోఫోన్ పనిచేయాలంటే HTTPS అవసరం. ప్రస్తుతానికి టెక్స్ట్ బాక్స్, చిప్స్ మరియు బటన్లతో యాప్‌ని పూర్తిగా వాడవచ్చు!',
+          resetTitle: 'శాంపిల్ డేటాను రీసెట్ చేయాలా?',
+          resetPrompt: 'పాత డేటాను తొలగించి మళ్ళీ శాంపిల్ దుకాణం డేటాను లోడ్ చేస్తుంది.',
+          resetConfirmBtn: 'రీసెట్ చెయ్యి',
+          resetDone: 'శాంపిల్ డేటా లోడ్ అయింది!',
+          savedToast: 'విజయవంతంగా సేవ్ అయింది!',
+          deletedToast: 'తొలగించబడింది.',
+          actionCancelled: 'రద్దు చేయబడింది.',
+          langChangedVoice: 'తెలుగు ఎంచుకోబడింది. నేను మీకు ఎలా సహాయపడగలను?',
+          sampleChips: [
+            '2 కేజీల బియ్యం 120 రూపాయలకు అమ్మాను',
+            'పంచదార స్టాక్ 20 కేజీలు యాడ్ చెయ్యి',
+            'రమేష్ 500 రూపాయలు బాకీ',
+            'లక్ష్మి 400 రూపాయలు ఇచ్చింది',
+            'రేపు రమేష్ దగ్గర డబ్బులు తీసుకోవాలని గుర్తు చెయ్యి',
+            'ఈరోజు అమ్మకాలు ఎంత?'
+          ],
+          fields: {
+            item: 'వస్తువు పేరు',
+            qty: 'పరిమాణం',
+            unit: 'యూనిట్',
+            price: 'ధర (₹)',
+            amount: 'మొత్తం (₹)',
+            customer: 'కస్టమర్ పేరు (ఐచ్ఛికం)',
+            customerReq: 'కస్టమర్ పేరు',
+            payType: 'చెల్లింపు రకం',
+            remTitle: 'గుర్తు చేయాల్సిన పని',
+            dueLabel: 'ఎప్పుడు / సమయం',
+            note: 'వివరాలు'
+          }
+        }
+      };
+
+      const PRODUCT_ALIASES = [
+        { key: 'rice', names: ['rice', 'biyyam', 'బియ్యం', 'బియ్యాన్ని'] },
+        { key: 'sugar', names: ['sugar', 'panchadara', 'chakkera', 'పంచదార', 'చక్కెర'] },
+        { key: 'oil', names: ['oil', 'cooking oil', 'sunflower oil', 'nune', 'నూనె', 'వంట నూనె', 'ఆయిల్'] },
+        { key: 'dal', names: ['dal', 'toor dal', 'kandi pappu', 'pappu', 'కందిపప్పు', 'పప్పు'] },
+        { key: 'tea', names: ['tea', 'tea powder', 'chai', 'టీ పొడి', 'టీ', 'చాయ్'] },
+        { key: 'milk', names: ['milk', 'paalu', 'పాలు'] },
+        { key: 'salt', names: ['salt', 'uppu', 'ఉప్పు'] },
+        { key: 'onion', names: ['onion', 'onions', 'ullipaya', 'ఉల్లిపాయ', 'ఉల్లిపాయలు'] }
+      ];
+
+      function getDefaultData() {
+        const now = Date.now();
+        const todayIso = (minsAgo) => new Date(now - minsAgo * 60000).toISOString();
+        const yesterdayIso = new Date(now - 26 * 3600000).toISOString();
+        return {
+          sales: [
+            { id: 's1', item: 'Rice (బియ్యం)', qty: 5, unit: 'kg', amount: 300, customer: 'Walk-in', createdAt: todayIso(45) },
+            { id: 's2', item: 'Cooking Oil (వంట నూనె)', qty: 2, unit: 'L', amount: 280, customer: 'Sita', createdAt: todayIso(120) },
+            { id: 's3', item: 'Sugar (పంచదార)', qty: 3, unit: 'kg', amount: 135, customer: 'Walk-in', createdAt: yesterdayIso }
+          ],
+          stock: [
+            { id: 'st1', name: 'Rice (బియ్యం)', qty: 45, unit: 'kg', unitPrice: 60 },
+            { id: 'st2', name: 'Sugar (పంచదార)', qty: 18, unit: 'kg', unitPrice: 45 },
+            { id: 'st3', name: 'Cooking Oil (వంట నూనె)', qty: 4, unit: 'L', unitPrice: 140 },
+            { id: 'st4', name: 'Toor Dal (కందిపప్పు)', qty: 12, unit: 'kg', unitPrice: 150 },
+            { id: 'st5', name: 'Tea Powder (టీ పొడి)', qty: 3, unit: 'pkt', unitPrice: 80 }
+          ],
+          payments: [
+            { id: 'p1', customer: 'Ramesh (రమేష్)', amount: 500, status: 'pending', note: 'Groceries credit', createdAt: todayIso(180) },
+            { id: 'p2', customer: 'Suresh (సురేష్)', amount: 250, status: 'pending', note: 'Rice & Dal', createdAt: yesterdayIso },
+            { id: 'p3', customer: 'Lakshmi (లక్ష్మి)', amount: 400, status: 'received', note: 'Cash paid', createdAt: todayIso(90) }
+          ],
+          reminders: [
+            { id: 'r1', title: 'Collect ₹500 from Ramesh (రమేష్ దగ్గర డబ్బులు)', dueLabel: 'Tomorrow 10 AM', done: false, createdAt: todayIso(200) },
+            { id: 'r2', title: 'Order Cooking Oil stock (నూనె స్టాక్ ఆర్డర్)', dueLabel: 'Today 6 PM', done: false, createdAt: todayIso(60) },
+            { id: 'r3', title: 'Pay electricity bill (కరెంట్ బిల్లు)', dueLabel: 'Yesterday', done: true, createdAt: yesterdayIso }
+          ],
+          activities: [
+            { id: 'a1', type: 'sale', textEn: 'Sold 5 kg Rice (బియ్యం) for ₹300', textTe: '5 kg బియ్యం ₹300 కి అమ్మారు', createdAt: todayIso(45) },
+            { id: 'a2', type: 'payment', textEn: 'Received ₹400 from Lakshmi (లక్ష్మి)', textTe: 'లక్ష్మి నుండి ₹400 వచ్చాయి', createdAt: todayIso(90) },
+            { id: 'a3', type: 'sale', textEn: 'Sold 2 L Cooking Oil for ₹280', textTe: '2 L వంట నూనె ₹280 కి అమ్మారు', createdAt: todayIso(120) },
+            { id: 'a4', type: 'payment', textEn: 'Pending ₹500 from Ramesh (రమేష్)', textTe: 'రమేష్ ₹500 బాకీ నమోదు', createdAt: todayIso(180) }
+          ]
+        };
+      }
+
+      let appState = loadData();
+      let prefs = loadPrefs();
+      let currentTab = 'home';
+      let paymentFilter = 'all';
+      let isListening = false;
+      let recognition = null;
+      let confirmRecognition = null;
+      let pendingAction = null;
+      let manualModalMode = null;
+      let editingStockId = null;
+      let cachedVoices = [];
+      let toastTimer = null;
+
+      function loadData() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.stock) &&
+                Array.isArray(parsed.payments) && Array.isArray(parsed.reminders)) {
+              if (!Array.isArray(parsed.activities)) parsed.activities = [];
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        const def = getDefaultData();
+        saveData(def);
+        return def;
+      }
+
+      function saveData(dataObj) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataObj || appState));
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = window.localStorage.getItem(PREFS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.lang === 'en' || parsed.lang === 'te')) {
+              return { lang: parsed.lang, tts: parsed.tts !== false };
+            }
+          }
+        } catch (e) {}
+        return { lang: 'en', tts: true };
+      }
+
+      function savePrefs() {
+        try {
+          window.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        } catch (e) {}
+      }
+
+      function t(key) {
+        const dict = I18N[prefs.lang] || I18N.en;
+        return dict[key];
+      }
+
+      function escapeHTML(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function isToday(iso) {
+        if (!iso) return false;
+        const d = new Date(iso);
+        const now = new Date();
+        return d.getFullYear() === now.getFullYear() &&
+               d.getMonth() === now.getMonth() &&
+               d.getDate() === now.getDate();
+      }
+
+      function formatTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        const locale = prefs.lang === 'te' ? 'te-IN' : 'en-IN';
+        try {
+          if (isToday(iso)) {
+            return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+          }
+          return d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      }
+
+      /* ============================================================
+         Speech Synthesis (TTS) — Safe on all Android WebViews
+         ============================================================ */
+      function initVoices() {
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+            window.speechSynthesis.onvoiceschanged = function () {
+              try {
+                cachedVoices = window.speechSynthesis.getVoices() || [];
+              } catch (e) {}
+            };
+          }
+        } catch (e) {}
+      }
+
+      function cancelSpeech() {
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+      }
+
+      function speak(text, onEndCallback) {
+        if (!prefs.tts || !text) {
+          if (onEndCallback) onEndCallback();
+          return;
+        }
+        try {
+          if (!('speechSynthesis' in window) || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance === 'undefined') {
+            if (onEndCallback) onEndCallback();
+            return;
+          }
+          cancelSpeech();
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = prefs.lang === 'te' ? 'te-IN' : 'en-IN';
+          utt.rate = 0.96;
+          utt.pitch = 1.0;
+
+          if (!cachedVoices.length && typeof window.speechSynthesis.getVoices === 'function') {
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+          }
+          const targetPrefix = prefs.lang === 'te' ? 'te' : 'en';
+          const exactVoice = cachedVoices.find(v => v.lang && v.lang.toLowerCase() === utt.lang.toLowerCase()) ||
+                             cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetPrefix));
+          if (exactVoice) utt.voice = exactVoice;
+
+          if (onEndCallback) {
+            utt.onend = onEndCallback;
+            utt.onerror = onEndCallback;
+          }
+          window.speechSynthesis.speak(utt);
+        } catch (e) {
+          if (onEndCallback) onEndCallback();
+        }
+      }
+
+      function toggleTTS() {
+        prefs.tts = !prefs.tts;
+        savePrefs();
+        updateTTSIcon();
+        if (!prefs.tts) cancelSpeech();
+        showToast(prefs.tts ? (prefs.lang === 'te' ? 'వాయిస్ ఆన్' : 'Voice ON') : (prefs.lang === 'te' ? 'వాయిస్ మ్యూట్' : 'Voice Muted'));
+      }
+
+      function updateTTSIcon() {
+        const btn = document.getElementById('ttsToggleBtn');
+        document.getElementById('ttsIconOn').style.display = prefs.tts ? 'block' : 'none';
+        document.getElementById('ttsIconOff').style.display = prefs.tts ? 'none' : 'block';
+        btn.classList.toggle('muted', !prefs.tts);
+      }
+
+      /* ============================================================
+         Speech Recognition (STT)
+         ============================================================ */
+      function getSpeechRecognitionCtor() {
+        return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      }
+
+      function checkEnvironment() {
+        const banner = document.getElementById('envBanner');
+        const bannerText = document.getElementById('envBannerText');
+        const SpeechRec = getSpeechRecognitionCtor();
+
+        if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          bannerText.textContent = t('insecureContext');
+          banner.classList.add('show');
+        } else if (!SpeechRec) {
+          bannerText.textContent = t('speechUnsupported');
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+      }
+
+      function toggleVoiceRecognition() {
+        if (isListening && recognition) {
+          try { recognition.stop(); } catch (e) {}
+          setListeningState(false);
+          return;
+        }
+
+        const SpeechRec = getSpeechRecognitionCtor();
+        if (!SpeechRec) {
+          showAssistantMessage(t('speechUnsupported'), true);
+          showToast(t('speechUnsupported'));
+          speak(t('speechUnsupported'));
+          return;
+        }
+
+        cancelSpeech();
+
+        try {
+          if (recognition) {
+            try { recognition.abort(); } catch (e) {}
+          }
+          recognition = new SpeechRec();
+          recognition.lang = prefs.lang === 'te' ? 'te-IN' : 'en-IN';
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 3;
+          recognition.continuous = false;
+
+          let finalTranscript = '';
+          let finalConfidence = 1;
+
+          recognition.onstart = function () {
+            setListeningState(true);
+            hideAssistantMessage();
+            showTranscript('');
+          };
+
+          recognition.onresult = function (event) {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res.isFinal) {
+                finalTranscript += res[0].transcript + ' ';
+                if (typeof res[0].confidence === 'number' && res[0].confidence > 0) {
+                  finalConfidence = res[0].confidence;
+                }
+              } else {
+                interim += res[0].transcript;
+              }
+            }
+            showTranscript((finalTranscript || interim).trim());
+          };
+
+          recognition.onerror = function (event) {
+            setListeningState(false);
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showAssistantMessage(t('micDenied'), true);
+              speak(t('micDenied'));
+            } else if (event.error === 'no-speech') {
+              showAssistantMessage(t('noSpeech'), true);
+              speak(t('noSpeech'));
+            } else if (event.error !== 'aborted') {
+              showAssistantMessage(t('unclearError'), true);
+              speak(t('unclearError'));
+            }
+          };
+
+          recognition.onend = function () {
+            setListeningState(false);
+            const cleaned = finalTranscript.trim();
+            if (cleaned) {
+              if (finalConfidence > 0 && finalConfidence < 0.42) {
+                showAssistantMessage(t('unclearError'), true);
+                speak(t('unclearError'));
+                return;
+              }
+              processVoiceOrTextCommand(cleaned);
+            }
+          };
+
+          setListeningState(true);
+          recognition.start();
+        } catch (err) {
+          setListeningState(false);
+          showAssistantMessage(t('speechUnsupported'), true);
+          showToast(t('speechUnsupported'));
+        }
+      }
+
+      function setListeningState(active) {
+        isListening = active;
+        const micBtn = document.getElementById('micBtn');
+        const wrapper = document.getElementById('micWrapper');
+        const status = document.getElementById('voiceStatusText');
+        const lbl = document.getElementById('micBtnLabel');
+
+        micBtn.classList.toggle('listening', active);
+        wrapper.classList.toggle('listening', active);
+        status.textContent = active ? t('listening') : t('tapToSpeak');
+        lbl.textContent = active ? t('stopBtn') : t('speakBtn');
+      }
+
+      function showTranscript(text) {
+        const box = document.getElementById('transcriptBox');
+        if (!text) {
+          box.classList.remove('show');
+          box.textContent = '';
+          return;
+        }
+        box.textContent = t('heardPrefix') + '"' + text + '"';
+        box.classList.add('show');
+      }
+
+      function showAssistantMessage(msg, isError) {
+        const b = document.getElementById('assistantBubble');
+        b.textContent = msg;
+        b.classList.toggle('error', Boolean(isError));
+        b.classList.add('show');
+      }
+
+      function hideAssistantMessage() {
+        document.getElementById('assistantBubble').classList.remove('show');
+      }
+
+      /* ============================================================
+         NLP Command Parser (English + Telugu + Mixed)
+         ============================================================ */
+      function normalizeSpeechText(input) {
+        let s = ' ' + input.toLowerCase().trim() + ' ';
+        const wordNums = {
+          'zero': '0', 'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5',
+          'six': '6', 'seven': '7', 'eight': '8', 'nine': '9', 'ten': '10',
+          'fifteen': '15', 'twenty': '20', 'thirty': '30', 'forty': '40', 'fifty': '50',
+          'hundred': '100', 'thousand': '1000',
+          'ఒక': '1', 'ఒకటి': '1', 'రెండు': '2', 'మూడు': '3', 'నాలుగు': '4', 'ఐదు': '5',
+          'ఆరు': '6', 'ఏడు': '7', 'ఎనిమిది': '8', 'తొమ్మిది': '9', 'పది': '10',
+          'ఇరవై': '20', 'యాభై': '50', 'వంద': '100', 'వెయ్యి': '1000'
+        };
+        for (const [word, digit] of Object.entries(wordNums)) {
+          const re = new RegExp(`(^|\\s)${word}(?=\\s|$)`, 'gi');
+          s = s.replace(re, `$1${digit}`);
+        }
+        return s.trim();
+      }
+
+      function findMatchingStockItem(text) {
+        const low = text.toLowerCase();
+        for (const alias of PRODUCT_ALIASES) {
+          if (alias.names.some(n => low.includes(n))) {
+            const found = appState.stock.find(st =>
+              alias.names.some(n => st.name.toLowerCase().includes(n))
+            );
+            if (found) return found;
+          }
+        }
+        for (const st of appState.stock) {
+          const parts = st.name.toLowerCase().replace(/[()]/g, ' ').split(/\s+/).filter(w => w.length >= 2);
+          if (parts.some(p => low.includes(p))) return st;
+        }
+        return null;
+      }
+
+      function detectUnit(text) {
+        const low = text.toLowerCase();
+        if (/(kg|kgs|kilo|kilos|కేజీ|కేజీలు|కేజీల|కిలో|కిలోలు)/i.test(low)) return 'kg';
+        if (/(liter|liters|litre|litres|లీటర్|లీటర్లు|లీటర్ల)/i.test(low)) return 'L';
+        if (/(packet|packets|pkt|pkts|ప్యాకెట్|ప్యాకెట్లు|ప్యాకెట్ల)/i.test(low)) return 'pkt';
+        if (/(gram|grams|gm|gms|గ్రాము|గ్రాములు)/i.test(low)) return 'g';
+        if (/(dozen|డజను)/i.test(low)) return 'dozen';
+        if (/(bottle|bottles|బాటిల్|బాటిళ్ళు)/i.test(low)) return 'bottle';
+        return 'pcs';
+      }
+
+      function extractNumbersAndAmounts(text) {
+        const matches = [];
+        const re = /(\d+(?:\.\d+)?)\s*([a-zA-Z\u0C00-\u0C7F₹]*)/g;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          matches.push({
+            value: parseFloat(m[1]),
+            following: (m[2] || '').toLowerCase(),
+            index: m.index
+          });
+        }
+        return matches;
+      }
+
+      function cleanExtractedName(raw, removePatterns) {
+        let s = raw;
+        removePatterns.forEach(p => { s = s.replace(p, ' '); });
+        s = s.replace(/\d+(?:\.\d+)?/g, ' ')
+             .replace(/\s+/g, ' ')
+             .replace(/^[,.\-:\s]+|[,.\-:\s]+$/g, '')
+             .trim();
+        if (!s) return '';
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+
+      function parseCommand(rawText) {
+        const normalized = normalizeSpeechText(rawText);
+        const low = normalized.toLowerCase();
+        if (!low || low.length < 2) return null;
+
+        // 1. Query Intent
+        const isQuery = /(how much|what is|total|summary|check|show|ఎంత|వివరాలు|చెప్పు|ఉంది)/i.test(low) &&
+                        !/(sold|sale|add|remind|అమ్మాను|యాడ్|పెట్టు|బాకీ|ఇచ్చింది)/i.test(low);
+        if (isQuery) {
+          if (/(sale|sales|అమ్మకం|అమ్మకాలు|సేల్)/i.test(low)) {
+            return { type: 'query', queryType: 'sales' };
+          }
+          if (/(pending|payment|due|బాకీ|పెండింగ్|డబ్బులు)/i.test(low)) {
+            return { type: 'query', queryType: 'payments' };
+          }
+          if (/(stock|available|స్టాక్|సరుకు)/i.test(low)) {
+            const item = findMatchingStockItem(low);
+            return { type: 'query', queryType: 'stock', item };
+          }
+          if (/(reminder|task|గుర్తు|రిమైండర్)/i.test(low)) {
+            return { type: 'query', queryType: 'reminders' };
+          }
+        }
+
+        // 2. Reminder Intent
+        if (/(remind|reminder|remember|alert|alarm|గుర్తు|రిమైండర్|మర్చిపోకుండా)/i.test(low)) {
+          let dueLabel = prefs.lang === 'te' ? 'త్వరలో' : 'Soon';
+          if (/(tomorrow|రేపు)/i.test(low)) dueLabel = prefs.lang === 'te' ? 'రేపు' : 'Tomorrow';
+          else if (/(today|ఈరోజు|ఈ రోజు)/i.test(low)) dueLabel = prefs.lang === 'te' ? 'ఈరోజు' : 'Today';
+          else if (/(evening|సాయంత్రం)/i.test(low)) dueLabel = prefs.lang === 'te' ? 'సాయంత్రం' : 'Evening';
+
+          const timeMatch = low.match(/(\d{1,2}(?::\d{2})?\s*(?:am|pm|గంటలకు|గంటలకి))/i);
+          if (timeMatch) dueLabel += ' ' + timeMatch[1];
+
+          let task = rawText
+            .replace(/(remind me to|remind me|set reminder to|set reminder|reminder|remind|గుర్తు చెయ్యి|గుర్తు పెట్టు|రిమైండర్ పెట్టు|రిమైండర్|చేయాలని|తీసుకోవాలని|కట్టాలని)/gi, '')
+            .replace(/(tomorrow|today|రేపు|ఈరోజు)/gi, '')
+            .trim();
+          if (!task || task.length < 2) task = rawText.trim();
+
+          return {
+            type: 'reminder',
+            data: {
+              title: task.charAt(0).toUpperCase() + task.slice(1),
+              dueLabel
+            }
+          };
+        }
+
+        const nums = extractNumbersAndAmounts(normalized);
+        const isCurrencyToken = (tok) => /(rs|rupee|rupees|inr|₹|రూపాయ|రూ)/i.test(tok);
+        const isUnitToken = (tok) => /(kg|kgs|kilo|liter|litre|pkt|packet|pcs|gm|gram|కేజీ|కిలో|లీటర్|ప్యాకెట్|గ్రాము)/i.test(tok);
+
+        // 3. Payment Intent
+        const isPayReceived = /(received|paid|collected|got|ఇచ్చింది|ఇచ్చాడు|కట్టాడు|కట్టింది|వచ్చింది|వచ్చాయి|చెల్లించారు)/i.test(low);
+        const isPayPending = /(pending|owes|owe|credit|udhar|due|బాకీ|పెండింగ్|అప్పు|ఇవ్వాలి|రావాలి)/i.test(low);
+        const isPayGeneric = /(payment|పేమెంట్)/i.test(low);
+
+        if (isPayReceived || isPayPending || isPayGeneric) {
+          const status = isPayReceived ? 'received' : 'pending';
+          const amountObj = nums.find(n => isCurrencyToken(n.following)) || nums[nums.length - 1];
+          const amount = amountObj ? amountObj.value : 0;
+          if (!amount || amount <= 0) return null;
+
+          let customer = cleanExtractedName(rawText, [
+            /(received|paid|collected|payment|from|by|pending|owes|owe|credit|udhar|due|rupees|rupee|rs|inr|₹)/gi,
+            /(ఇచ్చింది|ఇచ్చాడు|కట్టాడు|కట్టింది|వచ్చింది|వచ్చాయి|చెల్లించారు|బాకీ|పెండింగ్|అప్పు|ఇవ్వాలి|రావాలి|పేమెంట్|దగ్గర|నుండి|కి|కు|రూపాయలు|రూపాయల|రూపాయి)/gi
+          ]);
+          if (!customer) customer = prefs.lang === 'te' ? 'కస్టమర్' : 'Customer';
+
+          return {
+            type: 'payment',
+            data: {
+              customer,
+              amount,
+              status,
+              note: status === 'pending'
+                ? (prefs.lang === 'te' ? 'వాయిస్ బాకీ నమోదు' : 'Voice credit entry')
+                : (prefs.lang === 'te' ? 'వాయిస్ చెల్లింపు' : 'Voice payment received')
+            }
+          };
+        }
+
+        // 4. Stock Intent
+        const isStock = /(stock|inventory|restock|update stock|add product|new product|స్టాక్|సరుకు|నిల్వ|యాడ్ చెయ్యి|పెట్టు)/i.test(low) &&
+                        !/(sold|sale|sell|అమ్మాను|అమ్మకం|సేల్)/i.test(low);
+        if (isStock) {
+          const matchedStock = findMatchingStockItem(normalized);
+          const unit = detectUnit(normalized);
+          const qtyObj = nums.find(n => isUnitToken(n.following)) || nums[0];
+          const qty = qtyObj ? qtyObj.value : 1;
+
+          let itemName = matchedStock ? matchedStock.name : cleanExtractedName(rawText, [
+            /(add stock|update stock|add product|new product|stock|add|update|inventory|restock|kg|kgs|kilo|liters|liter|packets|packet|pcs|rupees|rs)/gi,
+            /(స్టాక్|యాడ్ చెయ్యి|పెట్టు|కొత్త|సరుకు|కేజీలు|కేజీల|కేజీ|కిలో|లీటర్లు|ప్యాకెట్లు|రూపాయలు)/gi
+          ]);
+          if (!itemName) return null;
+
+          return {
+            type: 'stock',
+            data: {
+              existingId: matchedStock ? matchedStock.id : null,
+              name: itemName,
+              qty,
+              unit: matchedStock ? matchedStock.unit : unit,
+              unitPrice: matchedStock ? matchedStock.unitPrice : 50
+            }
+          };
+        }
+
+        // 5. Sale Intent
+        const isSaleKeyword = /(sold|sale|sell|bill|అమ్మాను|అమ్మకం|సేల్|బిల్)/i.test(low);
+        const matchedStock = findMatchingStockItem(normalized);
+
+        if (isSaleKeyword || (nums.length > 0 && (matchedStock || isCurrencyToken(low)))) {
+          let qty = 1;
+          let amount = 0;
+
+          const unitNum = nums.find(n => isUnitToken(n.following));
+          const currNum = nums.find(n => isCurrencyToken(n.following));
+
+          if (unitNum && currNum && unitNum !== currNum) {
+            qty = unitNum.value;
+            amount = currNum.value;
+          } else if (nums.length >= 2) {
+            qty = nums[0].value;
+            amount = nums[nums.length - 1].value;
+          } else if (nums.length === 1) {
+            if (unitNum && matchedStock) {
+              qty = unitNum.value;
+              amount = qty * matchedStock.unitPrice;
+            } else {
+              amount = nums[0].value;
+              qty = 1;
+            }
+          }
+
+          if (!amount || amount <= 0) return null;
+
+          const unit = matchedStock ? matchedStock.unit : detectUnit(normalized);
+          let itemName = matchedStock ? matchedStock.name : cleanExtractedName(rawText, [
+            /(sold|sale|sell|bill|for|of|rupees|rupee|rs|inr|₹|kg|kgs|kilo|liters|liter|litre|packets|packet|pkt|pcs)/gi,
+            /(అమ్మాను|అమ్మకం|సేల్|బిల్|రూపాయలకు|రూపాయలు|రూపాయల|కేజీలు|కేజీల|కేజీ|కిలో|లీటర్లు|ప్యాకెట్లు|కి|కు)/gi
+          ]);
+          if (!itemName) itemName = prefs.lang === 'te' ? 'సాధారణ అమ్మకం' : 'General Item';
+
+          return {
+            type: 'sale',
+            data: {
+              matchedStockId: matchedStock ? matchedStock.id : null,
+              item: itemName,
+              qty,
+              unit,
+              amount,
+              customer: 'Walk-in'
+            }
+          };
+        }
+
+        return null;
+      }
+
+      function processVoiceOrTextCommand(rawText) {
+        const parsed = parseCommand(rawText);
+        if (!parsed) {
+          showAssistantMessage(t('unclearError'), true);
+          speak(t('unclearError'));
+          return;
+        }
+
+        if (parsed.type === 'query') {
+          handleQueryCommand(parsed);
+          return;
+        }
+
+        openConfirmationModal(parsed);
+      }
+
+      function handleQueryCommand(parsed) {
+        let msg = '';
+        if (parsed.queryType === 'sales') {
+          const todaySales = appState.sales.filter(s => isToday(s.createdAt));
+          const totalToday = todaySales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+          msg = prefs.lang === 'te'
+            ? `ఈరోజు మొత్తం ${todaySales.length} అమ్మకాలు, విలువ ${totalToday} రూపాయలు.`
+            : `Today's sales are ${totalToday} rupees across ${todaySales.length} entries.`;
+        } else if (parsed.queryType === 'payments') {
+          const pending = appState.payments.filter(p => p.status === 'pending');
+          const totalPending = pending.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+          msg = prefs.lang === 'te'
+            ? `మొత్తం ${pending.length} కస్టమర్ల నుండి ${totalPending} రూపాయలు బాకీ రావాలి.`
+            : `You have ${totalPending} rupees pending from ${pending.length} customers.`;
+        } else if (parsed.queryType === 'stock') {
+          if (parsed.item) {
+            msg = prefs.lang === 'te'
+              ? `${parsed.item.name} స్టాక్ ${parsed.item.qty} ${parsed.item.unit} అందుబాటులో ఉంది.`
+              : `${parsed.item.name} has ${parsed.item.qty} ${parsed.item.unit} available in stock.`;
+          } else {
+            const lowCount = appState.stock.filter(s => s.qty <= 5).length;
+            msg = prefs.lang === 'te'
+              ? `దుకాణంలో ${appState.stock.length} రకాల సరుకులు ఉన్నాయి. ${lowCount} రకాలు తక్కువగా ఉన్నాయి.`
+              : `You have ${appState.stock.length} products in stock, with ${lowCount} low stock alerts.`;
+          }
+        } else if (parsed.queryType === 'reminders') {
+          const active = appState.reminders.filter(r => !r.done).length;
+          msg = prefs.lang === 'te'
+            ? `మీకు ${active} రిమైండర్లు పెండింగ్‌లో ఉన్నాయి.`
+            : `You have ${active} upcoming reminders.`;
+        }
+
+        switchTab('home');
+        showAssistantMessage(msg, false);
+        showToast(msg);
+        speak(msg);
+      }
+
+      function handleManualCommand() {
+        const inp = document.getElementById('commandInput');
+        const val = inp.value.trim();
+        if (!val) {
+          showAssistantMessage(t('emptyCmdHint'), true);
+          showToast(t('emptyCmdHint'));
+          inp.focus();
+          return;
+        }
+        inp.blur();
+        showTranscript(val);
+        inp.value = '';
+        processVoiceOrTextCommand(val);
+      }
+
+      function runSampleChip(text) {
+        document.getElementById('commandInput').value = text;
+        showTranscript(text);
+        processVoiceOrTextCommand(text);
+      }
+
+      /* ============================================================
+         Confirmation Modal (Verify + Voice Response before Saving)
+         ============================================================ */
+      function openConfirmationModal(action) {
+        pendingAction = action;
+        const container = document.getElementById('confirmFieldsContainer');
+        const f = (I18N[prefs.lang] || I18N.en).fields;
+        const titleEl = document.getElementById('confirmModalTitle');
+        const subEl = document.getElementById('confirmModalSubtitle');
+        const saveBtn = document.getElementById('confirmSaveBtn');
+
+        titleEl.textContent = t('confirmTitle');
+        subEl.textContent = t('confirmSubtitle');
+        saveBtn.textContent = t('confirmSave');
+
+        let html = '';
+        let speakPrompt = '';
+        let allowVoiceYesNo = Boolean(getSpeechRecognitionCtor());
+
+        if (action.type === 'sale') {
+          const d = action.data;
+          html = `
+            <div class="form-group">
+              <label class="form-label">${f.item}</label>
+              <input type="text" id="cf_item" class="form-control" value="${escapeHTML(d.item)}" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.qty} (${escapeHTML(d.unit)})</label>
+                <input type="number" step="any" id="cf_qty" class="form-control" value="${d.qty}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.amount}</label>
+                <input type="number" step="any" id="cf_amount" class="form-control" value="${d.amount}" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">${f.customer}</label>
+              <input type="text" id="cf_customer" class="form-control" value="${escapeHTML(d.customer || 'Walk-in')}" />
+            </div>
+          `;
+          speakPrompt = prefs.lang === 'te'
+            ? `నిర్ధారించండి: ${d.qty} ${d.unit} ${d.item}, ${d.amount} రూపాయలకు అమ్మకం. సేవ్ చేయాలా?`
+            : `Confirm sale: ${d.qty} ${d.unit} ${d.item} for ${d.amount} rupees. Should I save this?`;
+        } else if (action.type === 'stock') {
+          const d = action.data;
+          html = `
+            <div class="form-group">
+              <label class="form-label">${f.item}</label>
+              <input type="text" id="cf_name" class="form-control" value="${escapeHTML(d.name)}" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.qty}</label>
+                <input type="number" step="any" id="cf_qty" class="form-control" value="${d.qty}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.unit}</label>
+                <input type="text" id="cf_unit" class="form-control" value="${escapeHTML(d.unit)}" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">${f.price}</label>
+              <input type="number" step="any" id="cf_price" class="form-control" value="${d.unitPrice}" />
+            </div>
+          `;
+          speakPrompt = prefs.lang === 'te'
+            ? `నిర్ధారించండి: ${d.name} స్టాక్ ${d.qty} ${d.unit} యాడ్ చేయాలా?`
+            : `Confirm adding ${d.qty} ${d.unit} of ${d.name} to stock. Should I save this?`;
+        } else if (action.type === 'payment') {
+          const d = action.data;
+          const statusLabel = d.status === 'received' ? t('received') : t('pending');
+          html = `
+            <div class="form-group">
+              <label class="form-label">${f.customerReq}</label>
+              <input type="text" id="cf_customer" class="form-control" value="${escapeHTML(d.customer)}" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.amount}</label>
+                <input type="number" step="any" id="cf_amount" class="form-control" value="${d.amount}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.payType}</label>
+                <select id="cf_status" class="form-control">
+                  <option value="pending" ${d.status === 'pending' ? 'selected' : ''}>${t('pending')}</option>
+                  <option value="received" ${d.status === 'received' ? 'selected' : ''}>${t('received')}</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">${f.note}</label>
+              <input type="text" id="cf_note" class="form-control" value="${escapeHTML(d.note || '')}" />
+            </div>
+          `;
+          speakPrompt = prefs.lang === 'te'
+            ? `నిర్ధారించండి: ${d.customer} నుండి ${d.amount} రూపాయలు ${statusLabel} గా నమోదు చేయాలా?`
+            : `Confirm ${statusLabel} payment of ${d.amount} rupees for ${d.customer}. Should I save this?`;
+        } else if (action.type === 'mark_paid') {
+          const d = action.data;
+          html = `
+            <div style="font-size:0.98rem;font-weight:700;">
+              ${escapeHTML(d.customer)} — ₹${d.amount}
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">
+              ${prefs.lang === 'te' ? 'ఈ బాకీని చెల్లించినట్లుగా మార్చాలా?' : 'Mark this pending payment as received?'}
+            </div>
+          `;
+          speakPrompt = prefs.lang === 'te'
+            ? `${d.customer} ${d.amount} రూపాయలు చెల్లించినట్లు సేవ్ చేయాలా?`
+            : `Mark ${d.amount} rupees from ${d.customer} as paid. Confirm?`;
+        } else if (action.type === 'reminder') {
+          const d = action.data;
+          html = `
+            <div class="form-group">
+              <label class="form-label">${f.remTitle}</label>
+              <input type="text" id="cf_title" class="form-control" value="${escapeHTML(d.title)}" />
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="form-label">${f.dueLabel}</label>
+              <input type="text" id="cf_due" class="form-control" value="${escapeHTML(d.dueLabel)}" />
+            </div>
+          `;
+          speakPrompt = prefs.lang === 'te'
+            ? `రిమైండర్ నిర్ధారించండి: ${d.title}. సేవ్ చేయాలా?`
+            : `Confirm reminder: ${d.title}. Should I save this?`;
+        } else if (action.type === 'reset_demo') {
+          titleEl.textContent = t('resetTitle');
+          subEl.textContent = '';
+          saveBtn.textContent = t('resetConfirmBtn');
+          allowVoiceYesNo = false;
+          html = `<div style="font-size:0.92rem;color:var(--text);font-weight:600;">${escapeHTML(t('resetPrompt'))}</div>`;
+          speakPrompt = t('resetPrompt');
+        }
+
+        container.innerHTML = html;
+        document.getElementById('voiceConfirmBtn').style.display = allowVoiceYesNo ? 'flex' : 'none';
+        document.getElementById('voiceConfirmLabel').textContent = t('voiceYesNo');
+        document.getElementById('confirmModal').classList.add('open');
+
+        if (action.type !== 'reset_demo') {
+          showAssistantMessage(speakPrompt, false);
+        }
+        speak(speakPrompt);
+      }
+
+      function listenForYesNo() {
+        const SpeechRec = getSpeechRecognitionCtor();
+        if (!SpeechRec) return;
+        cancelSpeech();
+
+        try {
+          if (confirmRecognition) confirmRecognition.abort();
+          confirmRecognition = new SpeechRec();
+          confirmRecognition.lang = prefs.lang === 'te' ? 'te-IN' : 'en-IN';
+          confirmRecognition.interimResults = false;
+          confirmRecognition.maxAlternatives = 2;
+
+          document.getElementById('voiceConfirmLabel').textContent = t('voiceYesListening');
+
+          confirmRecognition.onresult = function (e) {
+            const spoken = (e.results[0][0].transcript || '').toLowerCase();
+            if (/(yes|yeah|yep|ok|okay|save|confirm|sure|అవును|సరే|సేవ్|కన్ఫర్మ్)/i.test(spoken)) {
+              executePendingAction();
+            } else if (/(no|cancel|stop|don't|వద్దు|కాదు|రద్దు)/i.test(spoken)) {
+              closeConfirmModal();
+            } else {
+              document.getElementById('voiceConfirmLabel').textContent = t('voiceYesNo');
+            }
+          };
+          confirmRecognition.onerror = function () {
+            document.getElementById('voiceConfirmLabel').textContent = t('voiceYesNo');
+          };
+          confirmRecognition.onend = function () {
+            document.getElementById('voiceConfirmLabel').textContent = t('voiceYesNo');
+          };
+          confirmRecognition.start();
+        } catch (e) {}
+      }
+
+      function closeConfirmModal() {
+        if (confirmRecognition) {
+          try { confirmRecognition.abort(); } catch (e) {}
+        }
+        pendingAction = null;
+        document.getElementById('confirmModal').classList.remove('open');
+        showToast(t('actionCancelled'));
+      }
+
+      function executePendingAction() {
+        if (!pendingAction) return;
+        if (confirmRecognition) {
+          try { confirmRecognition.abort(); } catch (e) {}
+        }
+
+        const type = pendingAction.type;
+        const nowIso = new Date().toISOString();
+        let confirmVoiceMsg = '';
+
+        if (type === 'reset_demo') {
+          appState = getDefaultData();
+          saveData();
+          pendingAction = null;
+          document.getElementById('confirmModal').classList.remove('open');
+          renderAll();
+          hideAssistantMessage();
+          showTranscript('');
+          showToast(t('resetDone'));
+          speak(t('resetDone'));
+          return;
+        }
+
+        if (type === 'sale') {
+          const item = document.getElementById('cf_item').value.trim() || 'Item';
+          const qty = Math.max(0.1, parseFloat(document.getElementById('cf_qty').value) || 1);
+          const amount = Math.max(0, parseFloat(document.getElementById('cf_amount').value) || 0);
+          const customer = document.getElementById('cf_customer').value.trim() || 'Walk-in';
+          const unit = pendingAction.data.unit || 'pcs';
+
+          appState.sales.unshift({
+            id: uid('s'),
+            item, qty, unit, amount, customer, createdAt: nowIso
+          });
+
+          if (pendingAction.data.matchedStockId) {
+            const st = appState.stock.find(x => x.id === pendingAction.data.matchedStockId);
+            if (st) st.qty = Math.max(0, Number((st.qty - qty).toFixed(2)));
+          }
+
+          appState.activities.unshift({
+            id: uid('a'),
+            type: 'sale',
+            textEn: `Sold ${qty} ${unit} ${item} for ₹${amount}`,
+            textTe: `${qty} ${unit} ${item} ₹${amount} కి అమ్మారు`,
+            createdAt: nowIso
+          });
+          confirmVoiceMsg = prefs.lang === 'te' ? `${item} అమ్మకం సేవ్ అయింది.` : `Sale of ${item} saved.`;
+        } else if (type === 'stock') {
+          const name = document.getElementById('cf_name').value.trim() || 'Product';
+          const qty = Math.max(0, parseFloat(document.getElementById('cf_qty').value) || 0);
+          const unit = document.getElementById('cf_unit').value.trim() || 'pcs';
+          const unitPrice = Math.max(0, parseFloat(document.getElementById('cf_price').value) || 0);
+
+          const existing = pendingAction.data.existingId
+            ? appState.stock.find(s => s.id === pendingAction.data.existingId)
+            : appState.stock.find(s => s.name.toLowerCase() === name.toLowerCase());
+
+          if (existing) {
+            existing.qty = Number((existing.qty + qty).toFixed(2));
+            if (unitPrice > 0) existing.unitPrice = unitPrice;
+          } else {
+            appState.stock.unshift({ id: uid('st'), name, qty, unit, unitPrice });
+          }
+
+          appState.activities.unshift({
+            id: uid('a'),
+            type: 'stock',
+            textEn: `Added ${qty} ${unit} ${name} to stock`,
+            textTe: `${name} స్టాక్ ${qty} ${unit} యాడ్ చేశారు`,
+            createdAt: nowIso
+          });
+          confirmVoiceMsg = prefs.lang === 'te' ? `${name} స్టాక్ అప్‌డేట్ అయింది.` : `Stock updated for ${name}.`;
+        } else if (type === 'payment') {
+          const customer = document.getElementById('cf_customer').value.trim() || 'Customer';
+          const amount = Math.max(0, parseFloat(document.getElementById('cf_amount').value) || 0);
+          const status = document.getElementById('cf_status').value;
+          const note = document.getElementById('cf_note').value.trim();
+
+          appState.payments.unshift({
+            id: uid('p'),
+            customer, amount, status, note, createdAt: nowIso
+          });
+
+          appState.activities.unshift({
+            id: uid('a'),
+            type: 'payment',
+            textEn: status === 'received' ? `Received ₹${amount} from ${customer}` : `Pending ₹${amount} from ${customer}`,
+            textTe: status === 'received' ? `${customer} నుండి ₹${amount} వచ్చాయి` : `${customer} ₹${amount} బాకీ నమోదు`,
+            createdAt: nowIso
+          });
+          confirmVoiceMsg = prefs.lang === 'te' ? `చెల్లింపు వివరాలు సేవ్ అయ్యాయి.` : `Payment saved for ${customer}.`;
+        } else if (type === 'mark_paid') {
+          const p = appState.payments.find(x => x.id === pendingAction.data.id);
+          if (p) {
+            p.status = 'received';
+            p.createdAt = nowIso;
+            appState.activities.unshift({
+              id: uid('a'),
+              type: 'payment',
+              textEn: `Marked ₹${p.amount} from ${p.customer} as paid`,
+              textTe: `${p.customer} ₹${p.amount} బాకీ చెల్లించారు`,
+              createdAt: nowIso
+            });
+            confirmVoiceMsg = prefs.lang === 'te' ? `${p.customer} చెల్లింపు పూర్తయింది.` : `Marked paid for ${p.customer}.`;
+          }
+        } else if (type === 'reminder') {
+          const title = document.getElementById('cf_title').value.trim() || 'Task';
+          const dueLabel = document.getElementById('cf_due').value.trim() || 'Soon';
+
+          appState.reminders.unshift({
+            id: uid('r'),
+            title, dueLabel, done: false, createdAt: nowIso
+          });
+
+          appState.activities.unshift({
+            id: uid('a'),
+            type: 'reminder',
+            textEn: `Reminder set: ${title}`,
+            textTe: `రిమైండర్: ${title}`,
+            createdAt: nowIso
+          });
+          confirmVoiceMsg = prefs.lang === 'te' ? `రిమైండర్ సేవ్ అయింది.` : `Reminder saved.`;
+        }
+
+        if (appState.activities.length > 25) appState.activities = appState.activities.slice(0, 25);
+
+        saveData();
+        pendingAction = null;
+        document.getElementById('confirmModal').classList.remove('open');
+        renderAll();
+        showToast(t('savedToast'));
+        showAssistantMessage(confirmVoiceMsg, false);
+        speak(confirmVoiceMsg);
+      }
+
+      /* ============================================================
+         Manual Entry Forms (Sales, Stock, Payments, Reminders)
+         ============================================================ */
+      function openManualModal(mode, stockId) {
+        manualModalMode = mode;
+        editingStockId = stockId || null;
+        const f = (I18N[prefs.lang] || I18N.en).fields;
+        const titleEl = document.getElementById('manualModalTitle');
+        const fieldsEl = document.getElementById('manualFormFields');
+        document.getElementById('manualSubmitBtn').textContent = t('reviewSave');
+        document.getElementById('manualCancelBtn').textContent = t('cancel');
+
+        if (mode === 'sale') {
+          titleEl.textContent = t('addSale');
+          fieldsEl.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">${f.item}</label>
+              <input type="text" id="mf_item" class="form-control" required placeholder="e.g. Rice / బియ్యం" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.qty}</label>
+                <input type="number" step="any" id="mf_qty" class="form-control" value="1" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.unit}</label>
+                <select id="mf_unit" class="form-control">
+                  <option value="kg">kg</option>
+                  <option value="L">L</option>
+                  <option value="pkt">pkt</option>
+                  <option value="pcs">pcs</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${f.amount}</label>
+              <input type="number" step="any" id="mf_amount" class="form-control" required placeholder="e.g. 150" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${f.customer}</label>
+              <input type="text" id="mf_customer" class="form-control" placeholder="Walk-in" />
+            </div>
+          `;
+        } else if (mode === 'stock') {
+          titleEl.textContent = t('addProduct');
+          fieldsEl.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">${f.item}</label>
+              <input type="text" id="mf_name" class="form-control" required placeholder="e.g. Sugar / పంచదార" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.qty}</label>
+                <input type="number" step="any" id="mf_qty" class="form-control" required value="10" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.unit}</label>
+                <select id="mf_unit" class="form-control">
+                  <option value="kg">kg</option>
+                  <option value="L">L</option>
+                  <option value="pkt">pkt</option>
+                  <option value="pcs">pcs</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${f.price}</label>
+              <input type="number" step="any" id="mf_price" class="form-control" required value="50" />
+            </div>
+          `;
+        } else if (mode === 'stock_edit') {
+          const st = appState.stock.find(s => s.id === editingStockId);
+          if (!st) return;
+          titleEl.textContent = st.name;
+          document.getElementById('manualSubmitBtn').textContent = t('confirmSave');
+          fieldsEl.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">${f.item}</label>
+              <input type="text" id="mf_name" class="form-control" required value="${escapeHTML(st.name)}" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.qty}</label>
+                <input type="number" step="any" id="mf_qty" class="form-control" required value="${st.qty}" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.unit}</label>
+                <input type="text" id="mf_unit" class="form-control" required value="${escapeHTML(st.unit)}" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${f.price}</label>
+              <input type="number" step="any" id="mf_price" class="form-control" required value="${st.unitPrice}" />
+            </div>
+          `;
+        } else if (mode === 'payment') {
+          titleEl.textContent = t('customerPayments');
+          fieldsEl.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">${f.customerReq}</label>
+              <input type="text" id="mf_customer" class="form-control" required placeholder="e.g. Ramesh / రమేష్" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${f.amount}</label>
+                <input type="number" step="any" id="mf_amount" class="form-control" required placeholder="500" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">${f.payType}</label>
+                <select id="mf_status" class="form-control">
+                  <option value="pending">${t('pending')}</option>
+                  <option value="received">${t('received')}</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">${f.note}</label>
+              <input type="text" id="mf_note" class="form-control" placeholder="Groceries / సరుకులు" />
+            </div>
+          `;
+        } else if (mode === 'reminder') {
+          titleEl.textContent = t('addReminder');
+          fieldsEl.innerHTML = `
+            <div class="form-group">
+              <label class="form-label">${f.remTitle}</label>
+              <input type="text" id="mf_title" class="form-control" required placeholder="e.g. Call supplier" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">${f.dueLabel}</label>
+              <input type="text" id="mf_due" class="form-control" required value="Today 6 PM" />
+            </div>
+          `;
+        }
+
+        document.getElementById('manualModal').classList.add('open');
+      }
+
+      function closeManualModal() {
+        document.getElementById('manualModal').classList.remove('open');
+        manualModalMode = null;
+        editingStockId = null;
+      }
+
+      function submitManualForm(e) {
+        e.preventDefault();
+        const mode = manualModalMode;
+
+        if (mode === 'stock_edit') {
+          const st = appState.stock.find(s => s.id === editingStockId);
+          if (st) {
+            st.name = document.getElementById('mf_name').value.trim();
+            st.qty = Math.max(0, parseFloat(document.getElementById('mf_qty').value) || 0);
+            st.unit = document.getElementById('mf_unit').value.trim() || 'pcs';
+            st.unitPrice = Math.max(0, parseFloat(document.getElementById('mf_price').value) || 0);
+            saveData();
+            renderAll();
+            showToast(t('savedToast'));
+          }
+          closeManualModal();
+          return;
+        }
+
+        let action = null;
+        if (mode === 'sale') {
+          const item = document.getElementById('mf_item').value.trim();
+          const matched = findMatchingStockItem(item);
+          action = {
+            type: 'sale',
+            data: {
+              matchedStockId: matched ? matched.id : null,
+              item,
+              qty: parseFloat(document.getElementById('mf_qty').value) || 1,
+              unit: document.getElementById('mf_unit').value,
+              amount: parseFloat(document.getElementById('mf_amount').value) || 0,
+              customer: document.getElementById('mf_customer').value.trim() || 'Walk-in'
+            }
+          };
+        } else if (mode === 'stock') {
+          const name = document.getElementById('mf_name').value.trim();
+          const matched = findMatchingStockItem(name);
+          action = {
+            type: 'stock',
+            data: {
+              existingId: matched ? matched.id : null,
+              name,
+              qty: parseFloat(document.getElementById('mf_qty').value) || 0,
+              unit: document.getElementById('mf_unit').value,
+              unitPrice: parseFloat(document.getElementById('mf_price').value) || 0
+            }
+          };
+        } else if (mode === 'payment') {
+          action = {
+            type: 'payment',
+            data: {
+              customer: document.getElementById('mf_customer').value.trim(),
+              amount: parseFloat(document.getElementById('mf_amount').value) || 0,
+              status: document.getElementById('mf_status').value,
+              note: document.getElementById('mf_note').value.trim()
+            }
+          };
+        } else if (mode === 'reminder') {
+          action = {
+            type: 'reminder',
+            data: {
+              title: document.getElementById('mf_title').value.trim(),
+              dueLabel: document.getElementById('mf_due').value.trim()
+            }
+          };
+        }
+
+        closeManualModal();
+        if (action) openConfirmationModal(action);
+      }
+
+      /* ============================================================
+         CRUD Operations
+         ============================================================ */
+      function adjustStock(id, delta) {
+        const item = appState.stock.find(s => s.id === id);
+        if (!item) return;
+        item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+        saveData();
+        renderAll();
+      }
+
+      function deleteStock(id) {
+        appState.stock = appState.stock.filter(s => s.id !== id);
+        saveData();
+        renderAll();
+        showToast(t('deletedToast'));
+      }
+
+      function deleteSale(id) {
+        appState.sales = appState.sales.filter(s => s.id !== id);
+        saveData();
+        renderAll();
+        showToast(t('deletedToast'));
+      }
+
+      function promptMarkPaid(id) {
+        const p = appState.payments.find(x => x.id === id);
+        if (!p) return;
+        openConfirmationModal({
+          type: 'mark_paid',
+          data: { id: p.id, customer: p.customer, amount: p.amount }
+        });
+      }
+
+      function deletePayment(id) {
+        appState.payments = appState.payments.filter(p => p.id !== id);
+        saveData();
+        renderAll();
+        showToast(t('deletedToast'));
+      }
+
+      function toggleReminder(id) {
+        const r = appState.reminders.find(x => x.id === id);
+        if (!r) return;
+        r.done = !r.done;
+        saveData();
+        renderAll();
+        if (r.done) {
+          const msg = prefs.lang === 'te' ? 'పని పూర్తయింది.' : 'Reminder marked complete.';
+          speak(msg);
+        }
+      }
+
+      function deleteReminder(id) {
+        appState.reminders = appState.reminders.filter(r => r.id !== id);
+        saveData();
+        renderAll();
+        showToast(t('deletedToast'));
+      }
+
+      function setPaymentFilter(filter) {
+        paymentFilter = filter;
+        document.getElementById('payFilterAll').classList.toggle('active', filter === 'all');
+        document.getElementById('payFilterPending').classList.toggle('active', filter === 'pending');
+        document.getElementById('payFilterReceived').classList.toggle('active', filter === 'received');
+        renderPayments();
+      }
+
+      function confirmResetDemo() {
+        openConfirmationModal({ type: 'reset_demo', data: {} });
+      }
+
+      /* ============================================================
+         Navigation & Localization
+         ============================================================ */
+      function switchTab(tabName) {
+        if (!tabName) return;
+        currentTab = tabName;
+        document.querySelectorAll('.tab-view').forEach(el => {
+          el.classList.toggle('active', el.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        const mainEl = document.querySelector('.main-content');
+        if (mainEl) mainEl.scrollTop = 0;
+        window.scrollTo(0, 0);
+      }
+
+      function setLanguage(lang) {
+        if (lang !== 'en' && lang !== 'te') return;
+        prefs.lang = lang;
+        savePrefs();
+        applyTranslations();
+        renderAll();
+        checkEnvironment();
+        showToast(lang === 'te' ? 'తెలుగు ఎంచుకోబడింది' : 'English selected');
+        speak(t('langChangedVoice'));
+      }
+
+      function applyTranslations() {
+        const dict = I18N[prefs.lang] || I18N.en;
+        document.getElementById('langEnBtn').classList.toggle('active', prefs.lang === 'en');
+        document.getElementById('langTeBtn').classList.toggle('active', prefs.lang === 'te');
+
+        document.getElementById('appTitle').textContent = dict.appTitle;
+        document.getElementById('appSubtitle').textContent = dict.appSubtitle;
+        document.getElementById('voiceStatusText').textContent = isListening ? dict.listening : dict.tapToSpeak;
+        document.getElementById('micBtnLabel').textContent = isListening ? dict.stopBtn : dict.speakBtn;
+        document.getElementById('commandInput').placeholder = dict.cmdPlaceholder;
+        document.getElementById('sendCmdLabel').textContent = dict.goBtn;
+        document.getElementById('trySayingLabel').textContent = dict.trySaying;
+
+        document.getElementById('kpiSalesLabel').textContent = dict.kpiSales;
+        document.getElementById('kpiStockLabel').textContent = dict.kpiStock;
+        document.getElementById('kpiPayLabel').textContent = dict.kpiPay;
+        document.getElementById('kpiRemLabel').textContent = dict.kpiRem;
+        document.getElementById('recentActivitiesTitle').textContent = dict.recentActivities;
+
+        document.getElementById('salesStripTodayLabel').textContent = dict.todaySales;
+        document.getElementById('salesStripAllLabel').textContent = dict.totalSales;
+        document.getElementById('salesListTitle').textContent = dict.salesRecords;
+        document.getElementById('addSaleBtnText').textContent = dict.addSale;
+
+        document.getElementById('stockListTitle').textContent = dict.shopStock;
+        document.getElementById('addStockBtnText').textContent = dict.addProduct;
+        document.getElementById('stockSearchInput').placeholder = dict.searchStock;
+
+        document.getElementById('payStripPendingLabel').textContent = dict.pendingToCollect;
+        document.getElementById('payStripRecLabel').textContent = dict.received;
+        document.getElementById('paymentsTitle').textContent = dict.customerPayments;
+        document.getElementById('addPaymentBtnText').textContent = dict.record;
+        document.getElementById('payFilterAll').textContent = dict.all;
+        document.getElementById('payFilterPending').textContent = dict.pending;
+        document.getElementById('payFilterReceived').textContent = dict.received;
+
+        document.getElementById('remindersTitle').textContent = dict.tasksReminders;
+        document.getElementById('addRemBtnText').textContent = dict.addReminder;
+
+        document.getElementById('navHome').textContent = dict.navHome;
+        document.getElementById('navSales').textContent = dict.navSales;
+        document.getElementById('navStock').textContent = dict.navStock;
+        document.getElementById('navPayments').textContent = dict.navPayments;
+        document.getElementById('navReminders').textContent = dict.navReminders;
+
+        document.getElementById('confirmModalTitle').textContent = dict.confirmTitle;
+        document.getElementById('confirmModalSubtitle').textContent = dict.confirmSubtitle;
+        document.getElementById('confirmSaveBtn').textContent = dict.confirmSave;
+        document.getElementById('confirmCancelBtn').textContent = dict.cancel;
+
+        const chipsContainer = document.getElementById('sampleChips');
+        chipsContainer.innerHTML = dict.sampleChips.map(cmd =>
+          `<button type="button" class="cmd-chip" data-cmd="${escapeHTML(cmd)}">${escapeHTML(cmd)}</button>`
+        ).join('');
+      }
+
+      /* ============================================================
+         Rendering Views
+         ============================================================ */
+      function renderAll() {
+        renderDashboard();
+        renderSales();
+        renderStock();
+        renderPayments();
+        renderReminders();
+      }
+
+      function renderDashboard() {
+        const dict = I18N[prefs.lang] || I18N.en;
+        const todaySales = appState.sales.filter(s => isToday(s.createdAt));
+        const todayTotal = todaySales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+        document.getElementById('kpiSalesVal').textContent = '₹' + todayTotal;
+        document.getElementById('kpiSalesSub').textContent = dict.entriesToday(todaySales.length);
+
+        const lowStockCount = appState.stock.filter(s => Number(s.qty) <= 5).length;
+        document.getElementById('kpiStockVal').textContent = dict.itemsCount(appState.stock.length);
+        document.getElementById('kpiStockSub').textContent = dict.lowStockCount(lowStockCount);
+
+        const pendingPays = appState.payments.filter(p => p.status === 'pending');
+        const pendingTotal = pendingPays.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+        document.getElementById('kpiPayVal').textContent = '₹' + pendingTotal;
+        document.getElementById('kpiPaySub').textContent = dict.customersCount(pendingPays.length);
+
+        const activeRems = appState.reminders.filter(r => !r.done);
+        document.getElementById('kpiRemVal').textContent = activeRems.length;
+        document.getElementById('kpiRemSub').textContent = dict.upcomingTasks(activeRems.length);
+
+        const actList = document.getElementById('recentActivitiesList');
+        const recent = appState.activities.slice(0, 6);
+        if (!recent.length) {
+          actList.innerHTML = `<div class="empty-state">${t('noData')}</div>`;
+          return;
+        }
+
+        const iconMap = { sale: '🛒', stock: '📦', payment: '💳', reminder: '🔔' };
+        actList.innerHTML = recent.map(a => `
+          <div class="item-card">
+            <div style="font-size:1.25rem;flex-shrink:0;">${iconMap[a.type] || '📌'}</div>
+            <div class="item-main">
+              <div class="item-title">${escapeHTML(prefs.lang === 'te' ? a.textTe : a.textEn)}</div>
+              <div class="item-meta">${formatTime(a.createdAt)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderSales() {
+        const todayTotal = appState.sales.filter(s => isToday(s.createdAt)).reduce((sum, s) => sum + Number(s.amount || 0), 0);
+        const allTotal = appState.sales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+        document.getElementById('salesStripTodayVal').textContent = '₹' + todayTotal;
+        document.getElementById('salesStripAllVal').textContent = '₹' + allTotal;
+
+        const list = document.getElementById('salesList');
+        if (!appState.sales.length) {
+          list.innerHTML = `<div class="empty-state">${t('noData')}</div>`;
+          return;
+        }
+
+        list.innerHTML = appState.sales.map(s => `
+          <div class="item-card">
+            <div class="item-main">
+              <div class="item-title">${escapeHTML(s.item)}</div>
+              <div class="item-meta">${s.qty} ${escapeHTML(s.unit)} • ${escapeHTML(s.customer || 'Walk-in')} • ${formatTime(s.createdAt)}</div>
+            </div>
+            <div class="item-right">
+              <div class="amount-text amount-green">+₹${s.amount}</div>
+              <button type="button" class="icon-action-btn delete" data-action="delete-sale" data-id="${escapeHTML(s.id)}" aria-label="Delete sale">🗑</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderStock() {
+        const q = (document.getElementById('stockSearchInput').value || '').trim().toLowerCase();
+        const filtered = appState.stock.filter(s => !q || s.name.toLowerCase().includes(q));
+        const list = document.getElementById('stockList');
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="empty-state">${t('noData')}</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map(s => {
+          const isLow = Number(s.qty) <= 5;
+          return `
+            <div class="item-card" style="flex-direction:column;align-items:stretch;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                <div class="item-main">
+                  <div class="item-title">${escapeHTML(s.name)}</div>
+                  <div class="item-meta">₹${s.unitPrice} / ${escapeHTML(s.unit)}</div>
+                </div>
+                ${isLow ? `<span class="badge badge-danger">${t('lowStockBadge')}</span>` : `<span class="badge badge-success">${s.qty} ${escapeHTML(s.unit)}</span>`}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                <div class="qty-stepper">
+                  <button type="button" class="step-btn" data-action="stock-dec" data-id="${escapeHTML(s.id)}" aria-label="Decrease">−</button>
+                  <div class="qty-badge">${s.qty} ${escapeHTML(s.unit)}</div>
+                  <button type="button" class="step-btn" data-action="stock-inc" data-id="${escapeHTML(s.id)}" aria-label="Increase">+</button>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="icon-action-btn" data-action="stock-edit" data-id="${escapeHTML(s.id)}" aria-label="Edit">✏️</button>
+                  <button type="button" class="icon-action-btn delete" data-action="stock-delete" data-id="${escapeHTML(s.id)}" aria-label="Delete">🗑</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPayments() {
+        const pendingTotal = appState.payments.filter(p => p.status === 'pending').reduce((s, p) => s + Number(p.amount || 0), 0);
+        const recTotal = appState.payments.filter(p => p.status === 'received').reduce((s, p) => s + Number(p.amount || 0), 0);
+        document.getElementById('payStripPendingVal').textContent = '₹' + pendingTotal;
+        document.getElementById('payStripRecVal').textContent = '₹' + recTotal;
+
+        const filtered = appState.payments.filter(p => paymentFilter === 'all' || p.status === paymentFilter);
+        const list = document.getElementById('paymentsList');
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="empty-state">${t('noData')}</div>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map(p => {
+          const isPending = p.status === 'pending';
+          return `
+            <div class="item-card">
+              <div class="item-main">
+                <div class="item-title">${escapeHTML(p.customer)}</div>
+                <div class="item-meta">${escapeHTML(p.note || '')} • ${formatTime(p.createdAt)}</div>
+                <div style="margin-top:5px;">
+                  <span class="badge ${isPending ? 'badge-warning' : 'badge-success'}">
+                    ${isPending ? t('pendingBadge') : t('paidBadge')}
+                  </span>
+                </div>
+              </div>
+              <div class="item-right">
+                <div class="amount-text ${isPending ? 'amount-red' : 'amount-green'}">₹${p.amount}</div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  ${isPending ? `<button type="button" class="btn-outline-sm" style="color:var(--success);border-color:var(--success);" data-action="pay-mark-paid" data-id="${escapeHTML(p.id)}">${t('markPaid')}</button>` : ''}
+                  <button type="button" class="icon-action-btn delete" data-action="pay-delete" data-id="${escapeHTML(p.id)}" aria-label="Delete">🗑</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderReminders() {
+        const list = document.getElementById('remindersList');
+        if (!appState.reminders.length) {
+          list.innerHTML = `<div class="empty-state">${t('noData')}</div>`;
+          return;
+        }
+
+        const sorted = [...appState.reminders].sort((a, b) => Number(a.done) - Number(b.done));
+        list.innerHTML = sorted.map(r => `
+          <div class="item-card ${r.done ? 'reminder-done' : ''}">
+            <button type="button" class="check-btn ${r.done ? 'done' : ''}" data-action="rem-toggle" data-id="${escapeHTML(r.id)}" aria-label="Toggle complete">
+              ${r.done ? '✓' : ''}
+            </button>
+            <div class="item-main">
+              <div class="item-title">${escapeHTML(r.title)}</div>
+              <div class="item-meta">⏰ ${escapeHTML(r.dueLabel)}</div>
+            </div>
+            <button type="button" class="icon-action-btn delete" data-action="rem-delete" data-id="${escapeHTML(r.id)}" aria-label="Delete reminder">🗑</button>
+          </div>
+        `).join('');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      /* ============================================================
+         Event Bindings (Touch & Click Friendly on Android Chrome)
+         ============================================================ */
+      function bindEvents() {
+        // Header Language Buttons
+        document.getElementById('langEnBtn').addEventListener('click', function () {
+          setLanguage('en');
+        });
+        document.getElementById('langTeBtn').addEventListener('click', function () {
+          setLanguage('te');
+        });
+
+        // Header Utility Buttons
+        document.getElementById('ttsToggleBtn').addEventListener('click', toggleTTS);
+        document.getElementById('resetDemoBtn').addEventListener('click', confirmResetDemo);
+
+        // Microphone Button
+        document.getElementById('micBtn').addEventListener('click', toggleVoiceRecognition);
+
+        // Typed Command Input & Go Button
+        document.getElementById('sendCmdBtn').addEventListener('click', handleManualCommand);
+        document.getElementById('commandInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleManualCommand();
+          }
+        });
+
+        // Sample Command Chips (Delegated)
+        document.getElementById('sampleChips').addEventListener('click', function (e) {
+          const btn = e.target.closest('.cmd-chip');
+          if (!btn) return;
+          const cmd = btn.dataset.cmd;
+          if (cmd) runSampleChip(cmd);
+        });
+
+        // Dashboard KPI Cards
+        document.querySelectorAll('.kpi-card[data-nav-tab]').forEach(function (card) {
+          card.addEventListener('click', function () {
+            switchTab(card.dataset.navTab);
+          });
+        });
+
+        // Bottom Navigation Bar (Delegated + Direct)
+        document.getElementById('bottomNav').addEventListener('click', function (e) {
+          const navBtn = e.target.closest('.nav-item[data-tab]');
+          if (!navBtn) return;
+          switchTab(navBtn.dataset.tab);
+        });
+
+        // Tab Action Buttons
+        document.getElementById('addSaleBtn').addEventListener('click', function () {
+          openManualModal('sale');
+        });
+        document.getElementById('addStockBtn').addEventListener('click', function () {
+          openManualModal('stock');
+        });
+        document.getElementById('addPaymentBtn').addEventListener('click', function () {
+          openManualModal('payment');
+        });
+        document.getElementById('addRemBtn').addEventListener('click', function () {
+          openManualModal('reminder');
+        });
+
+        // Stock Search
+        document.getElementById('stockSearchInput').addEventListener('input', renderStock);
+
+        // Payment Filter Pills
+        document.querySelectorAll('.filter-pill[data-filter]').forEach(function (pill) {
+          pill.addEventListener('click', function () {
+            setPaymentFilter(pill.dataset.filter);
+          });
+        });
+
+        // Delegated List Actions: Sales
+        document.getElementById('salesList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'delete-sale') deleteSale(btn.dataset.id);
+        });
+
+        // Delegated List Actions: Stock
+        document.getElementById('stockList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const act = btn.dataset.action;
+          if (act === 'stock-dec') adjustStock(id, -1);
+          else if (act === 'stock-inc') adjustStock(id, 1);
+          else if (act === 'stock-edit') openManualModal('stock_edit', id);
+          else if (act === 'stock-delete') deleteStock(id);
+        });
+
+        // Delegated List Actions: Payments
+        document.getElementById('paymentsList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const act = btn.dataset.action;
+          if (act === 'pay-mark-paid') promptMarkPaid(id);
+          else if (act === 'pay-delete') deletePayment(id);
+        });
+
+        // Delegated List Actions: Reminders
+        document.getElementById('remindersList').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const act = btn.dataset.action;
+          if (act === 'rem-toggle') toggleReminder(id);
+          else if (act === 'rem-delete') deleteReminder(id);
+        });
+
+        // Confirmation Modal Controls
+        document.getElementById('voiceConfirmBtn').addEventListener('click', listenForYesNo);
+        document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirmSaveBtn').addEventListener('click', executePendingAction);
+        document.getElementById('confirmModal').addEventListener('click', function (e) {
+          if (e.target === this) closeConfirmModal();
+        });
+
+        // Manual Modal Controls
+        document.getElementById('manualForm').addEventListener('submit', submitManualForm);
+        document.getElementById('manualCancelBtn').addEventListener('click', closeManualModal);
+        document.getElementById('manualModal').addEventListener('click', function (e) {
+          if (e.target === this) closeManualModal();
+        });
+      }
+
+      /* ============================================================
+         Initialize App
+         ============================================================ */
+      function init() {
+        initVoices();
+        updateTTSIcon();
+        applyTranslations();
+        renderAll();
+        checkEnvironment();
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
