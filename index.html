@@ -2005,12 +2005,24 @@ function processVoiceOrTextCommand(rawText) {
     function handleQueryCommand(parsed) {
       let msg = '';
       if (parsed.queryType === 'sales') {
-        const todaySales = appState.sales.filter(s => isToday(s.createdAt));
-        const totalToday = todaySales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
-        msg = prefs.lang === 'te'
-          ? `ఈరోజు మొత్తం ${todaySales.length} అమ్మకాలు, విలువ ${totalToday} రూపాయలు.`
-          : `Today's sales are ${totalToday} rupees across ${todaySales.length} entries.`;
-        switchTab('sales');
+  const period = parsed.period || 'today';
+
+  const filteredSales = appState.sales.filter(s => {
+    if (period === 'today') return isToday(s.createdAt);
+    if (period === 'yesterday') return isYesterday(s.createdAt);
+    return true;
+  });
+
+  const total = filteredSales.reduce(
+    (sum, s) => sum + Number(s.amount || 0), 0
+  );
+
+  const label = period === 'today' ? "Today's" :
+                period === 'yesterday' ? "Yesterday's" : "Total";
+
+  msg = `${label} sales are ${total} rupees across ${filteredSales.length} entries.`;
+  switchTab('sales');
+}
       } else if (parsed.queryType === 'payments') {
         const pending = appState.payments.filter(p => p.status === 'pending');
         const totalPending = pending.reduce((sum, p) => sum + Number(p.amount || 0), 0);
