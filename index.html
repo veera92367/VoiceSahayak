@@ -1975,7 +1975,8 @@
       return null;
     }
 
-    function processVoiceOrTextCommand(rawText) {
+    
+function processVoiceOrTextCommand(rawText) {
   var parsed = parseCommand(rawText);
 
   if (!parsed) {
@@ -1993,6 +1994,7 @@
 
   openConfirmationModal(parsed);
 }
+
 
     function handleQueryCommand(parsed) {
       let msg = '';
