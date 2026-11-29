@@ -1821,10 +1821,18 @@
       const isQuery = /(how much|what is|total|summary|check|show|today|yesterday|ఈరోజు|ఈ రోజు|నిన్న|ఎంత|వివరాలు|చెప్పు|ఉంది)/i.test(low);
       if (isQuery) {
         if (/(sale|sales|అమ్మకం|అమ్మకాలు|సేల్)/i.test(low)) {
-          return { type: 'query', queryType: 'sales' };
+          return { 
+            type: 'query', queryType: 'sales' };
         }
         if (/(pending|payment|due|బాకీ|పెండింగ్|డబ్బులు)/i.test(low)) {
-          return { type: 'query', queryType: 'payments' };
+          return { type: 'query',
+                  queryType: 'sales'
+                 period:/(today|ఈరోజు|ఈ రోజు)/i.test(low)?
+                'today':
+                       /(yesterday|నిన్న)/i.test(low) ? 'yesterday:
+                 'all'
+                  };
+                 }
         }
         if (/(stock|available|స్టాక్|సరుకు)/i.test(low)) {
           const item = findMatchingStockItem(low);
