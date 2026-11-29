@@ -1818,31 +1818,32 @@
       const low = normalized.toLowerCase();
       if (!low || low.length < 2) return null;
 
-      // 1. Check QUERY Intent (Read-only dashboard answers)
-      const isQuery = /(how much|what is|total|summary|check|show|today|yesterday|ఈరోజు|ఈ రోజు|నిన్న|ఎంత|వివరాలు|చెప్పు|ఉంది)/i.test(low);
-      if (isQuery) {
-        if (/(sale|sales|అమ్మకం|అమ్మకాలు|సేల్)/i.test(low)) {
-          return { 
-            type: 'query', queryType: 'sales' };
-        }
-        if (/(pending|payment|due|బాకీ|పెండింగ్|డబ్బులు)/i.test(low)) {
-          return { type: 'query',
-                  queryType: 'sales'
-                 period:/(today|ఈరోజు|ఈ రోజు)/i.test(low)?
-                'today':
-                       /(yesterday|నిన్న)/i.test(low) ? 'yesterday:
-                 'all'
-                  };
-                 }
-        }
-        if (/(stock|available|స్టాక్|సరుకు)/i.test(low)) {
-          const item = findMatchingStockItem(low);
-          return { type: 'query', queryType: 'stock', item };
-        }
-        if (/(reminder|task|గుర్తు|రిమైండర్)/i.test(low)) {
-          return { type: 'query', queryType: 'reminders' };
-        }
-      }
+      // 1. Check QUERY Intent
+const isQuery = /(how much|what is|total|summary|check|show|today|yesterday|ఈరోజు|ఈ రోజు|నిన్న|ఎంత|వివరాలు|చెప్పు|ఉంది)/i.test(low);
+
+if (isQuery) {
+  if (/(sale|sales|అమ్మకం|అమ్మకాలు|సేల్)/i.test(low)) {
+    return {
+      type: 'query',
+      queryType: 'sales',
+      period: /(today|ఈరోజు|ఈ రోజు)/i.test(low) ? 'today' :
+              /(yesterday|నిన్న)/i.test(low) ? 'yesterday' : 'all'
+    };
+  }
+
+  if (/(pending|payment|due|బాకీ|పెండింగ్|డబ్బులు)/i.test(low)) {
+    return { type: 'query', queryType: 'payments' };
+  }
+
+  if (/(stock|available|స్టాక్|సరుకు)/i.test(low)) {
+    const item = findMatchingStockItem(low);
+    return { type: 'query', queryType: 'stock', item };
+  }
+
+  if (/(reminder|task|గుర్తు|రిమైండర్)/i.test(low)) {
+    return { type: 'query', queryType: 'reminders' };
+  }
+}
 
       // 2. Check REMINDER Intent
       if (/(remind|reminder|remember|alert|alarm|గుర్తు|రిమైండర్|మర్చిపోకుండా)/i.test(low)) {
