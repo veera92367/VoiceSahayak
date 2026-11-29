@@ -1976,20 +1976,23 @@
     }
 
     function processVoiceOrTextCommand(rawText) {
-      const parsed = parseCommand(rawText);
-      if (!parsed) {
-        showAssistantMessage(t('unclearError'), true);
-        speak(t('unclearError'));
-        return;
-      }
+  var parsed = parseCommand(rawText);
 
-      if (parsed.type === 'query') {
-        handleQueryCommand(parsed);
-        return;
-      }
+  if (!parsed) {
+    showAssistantMessage(
+      'Sorry, I did not understand that command. Try "Show sales", "Show stock", or "Show payments".',
+      true
+    );
+    return;
+  }
 
-      openConfirmationModal(parsed);
-    }
+  if (parsed.type === 'query') {
+    handleQueryCommand(parsed);
+    return;
+  }
+
+  openConfirmationModal(parsed);
+}
 
     function handleQueryCommand(parsed) {
       let msg = '';
