@@ -1819,7 +1819,7 @@
 
       // 1. Check QUERY Intent (Read-only dashboard answers)
       const isQuery = /(how much|what is|total|summary|check|show|ఎంత|వివరాలు|చెప్పు|ఉంది)/i.test(low) &&
-                      !/(sold|sale|add|remind|అమ్మాను|యాడ్|పెట్టు|బాకీ|ఇచ్చింది)/i.test(low);
+                      !/(sold|add|remind|అమ్మాను|యాడ్|పెట్టు|బాకీ|ఇచ్చింది)/i.test(low);
       if (isQuery) {
         if (/(sale|sales|అమ్మకం|అమ్మకాలు|సేల్)/i.test(low)) {
           return { type: 'query', queryType: 'sales' };
