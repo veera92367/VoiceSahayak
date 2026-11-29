@@ -1512,14 +1512,15 @@
         .replace(/'/g, '&#39;');
     }
 
-    function isToday(iso) {
-      if (!iso) return false;
-      const d = new Date(iso);
-      const now = new Date();
-      return d.getFullYear() === now.getFullYear() &&
-             d.getMonth() === now.getMonth() &&
-             d.getDate() === now.getDate();
-    }
+    function isYesterday(dateValue) {
+  const date = new Date(dateValue);
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  return date.getDate() === yesterday.getDate() &&
+         date.getMonth() === yesterday.getMonth() &&
+         date.getFullYear() === yesterday.getFullYear();
+}
 
     function formatTime(iso) {
       if (!iso) return '';
