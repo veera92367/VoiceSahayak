@@ -2051,8 +2051,6 @@ function processVoiceOrTextCommand(rawText) {
           : `You have ${active} upcoming reminders.`;
         switchTab('reminders');
       }
-
-      switchTab('home');
       showAssistantMessage(msg, false);
       speak(msg);
     }
